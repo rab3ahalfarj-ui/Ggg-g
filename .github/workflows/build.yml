@@ -1,0 +1,1239 @@
+name: Build Smart Keyboard APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Write project files
+        run: |
+          mkdir -p SmartKeyboard
+          cat > SmartKeyboard/.gitignore <<'EOF_1'
+          *.iml
+          .gradle/
+          /local.properties
+          /.idea/
+          .DS_Store
+          /build/
+          /app/build/
+          /captures/
+          *.apk
+          *.aab
+          *.jks
+          *.keystore
+          EOF_1
+          mkdir -p SmartKeyboard/app
+          cat > SmartKeyboard/app/build.gradle.kts <<'EOF_2'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.smartkeyboard.app"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.smartkeyboard.app"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0.0"
+              }
+              buildTypes {
+                  release { isMinifyEnabled = false }
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+          }
+
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("androidx.preference:preference-ktx:1.2.1")
+          }
+          EOF_2
+          mkdir -p SmartKeyboard/app/src/main
+          cat > SmartKeyboard/app/src/main/AndroidManifest.xml <<'EOF_3'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <!-- لا توجد أي صلاحيات: لا إنترنت ولا تخزين خارجي. الخصوصية بالتصميم. -->
+
+              <application
+                  android:allowBackup="false"
+                  android:icon="@drawable/ic_launcher"
+                  android:label="@string/app_name"
+                  android:supportsRtl="true"
+                  android:theme="@style/AppTheme">
+
+                  <service
+                      android:name=".SmartKeyboardService"
+                      android:exported="true"
+                      android:label="@string/app_name"
+                      android:permission="android.permission.BIND_INPUT_METHOD">
+                      <intent-filter>
+                          <action android:name="android.view.InputMethod" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.view.im"
+                          android:resource="@xml/method" />
+                  </service>
+
+                  <activity
+                      android:name=".SettingsActivity"
+                      android:exported="true"
+                      android:label="@string/app_name">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF_3
+          mkdir -p SmartKeyboard/app/src/main/assets
+          cat > SmartKeyboard/app/src/main/assets/words_ar.txt <<'EOF_4'
+          في
+          من
+          على
+          إلى
+          أن
+          هذا
+          هذه
+          ذلك
+          التي
+          الذي
+          كان
+          لا
+          ما
+          هو
+          هي
+          أنا
+          نحن
+          أنت
+          مع
+          عن
+          كل
+          بعد
+          قبل
+          بين
+          حتى
+          أو
+          ثم
+          لكن
+          قد
+          لقد
+          هل
+          كيف
+          لماذا
+          متى
+          أين
+          ماذا
+          مرحبا
+          أهلا
+          سلام
+          السلام
+          عليكم
+          ورحمة
+          الله
+          وبركاته
+          شكرا
+          جزيلا
+          عفوا
+          من فضلك
+          نعم
+          صباح
+          الخير
+          مساء
+          النور
+          تحية
+          صديق
+          حبيب
+          أخي
+          أختي
+          البيت
+          المدرسة
+          العمل
+          اليوم
+          غدا
+          أمس
+          الآن
+          دائما
+          أبدا
+          جدا
+          كثير
+          قليل
+          جميل
+          كبير
+          صغير
+          جديد
+          قديم
+          أحب
+          أريد
+          أستطيع
+          يمكن
+          يجب
+          سوف
+          الحمد
+          لله
+          إن شاء الله
+          بارك
+          كلمة
+          رسالة
+          لوحة
+          مفاتيح
+          هاتف
+          تطبيق
+          كتابة
+          عربي
+          إنجليزي
+          EOF_4
+          mkdir -p SmartKeyboard/app/src/main/assets
+          cat > SmartKeyboard/app/src/main/assets/words_en.txt <<'EOF_5'
+          the
+          be
+          to
+          of
+          and
+          a
+          in
+          that
+          have
+          I
+          it
+          for
+          not
+          on
+          with
+          he
+          as
+          you
+          do
+          at
+          this
+          but
+          his
+          by
+          from
+          they
+          we
+          say
+          her
+          she
+          or
+          an
+          will
+          my
+          one
+          all
+          would
+          there
+          their
+          what
+          so
+          up
+          out
+          if
+          about
+          who
+          get
+          which
+          go
+          me
+          when
+          make
+          can
+          like
+          time
+          no
+          just
+          him
+          know
+          take
+          people
+          into
+          year
+          your
+          good
+          some
+          could
+          them
+          see
+          other
+          than
+          then
+          now
+          look
+          only
+          come
+          its
+          over
+          think
+          also
+          back
+          after
+          use
+          two
+          how
+          our
+          work
+          first
+          well
+          way
+          even
+          new
+          want
+          because
+          any
+          these
+          give
+          day
+          most
+          us
+          hello
+          thanks
+          please
+          sorry
+          love
+          friend
+          today
+          tomorrow
+          tonight
+          morning
+          night
+          home
+          where
+          why
+          yes
+          okay
+          great
+          really
+          should
+          message
+          phone
+          keyboard
+          welcome
+          happy
+          birthday
+          EOF_5
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/ClipboardPanel.kt <<'EOF_6'
+          package com.smartkeyboard.app
+
+          import android.content.Context
+          import android.graphics.drawable.GradientDrawable
+          import android.text.TextUtils
+          import android.util.TypedValue
+          import android.view.Gravity
+          import android.view.ViewGroup
+          import android.widget.LinearLayout
+          import android.widget.ScrollView
+          import android.widget.TextView
+
+          class ClipboardPanel(
+              ctx: Context,
+              private val palette: Palette,
+              private val listener: Listener
+          ) : LinearLayout(ctx) {
+
+              interface Listener {
+                  fun onClipPick(text: String)
+                  fun onClipBack()
+                  fun onClipClear()
+              }
+
+              private val list = LinearLayout(ctx)
+
+              init {
+                  orientation = VERTICAL
+                  layoutDirection = LAYOUT_DIRECTION_LTR
+
+                  val header = LinearLayout(ctx)
+                  header.orientation = HORIZONTAL
+                  fun label(t: String, w: Float, click: (() -> Unit)?) {
+                      val tv = TextView(ctx).apply {
+                          text = t
+                          gravity = Gravity.CENTER
+                          setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                          setTextColor(palette.text)
+                          if (click != null) setOnClickListener { click() }
+                      }
+                      header.addView(tv, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, w))
+                  }
+                  label("أب / ABC", 1f) { listener.onClipBack() }
+                  label("\uD83D\uDCCB الحافظة", 2f, null)
+                  label("مسح الكل", 1f) { listener.onClipClear() }
+                  addView(header, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ctx.dp(44)))
+
+                  list.orientation = VERTICAL
+                  val scroll = ScrollView(ctx)
+                  scroll.addView(list)
+                  addView(scroll, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+              }
+
+              fun show(items: List<String>) {
+                  list.removeAllViews()
+                  if (items.isEmpty()) {
+                      list.addView(TextView(context).apply {
+                          text = "لا يوجد نص منسوخ بعد"
+                          gravity = Gravity.CENTER
+                          setTextColor(palette.text)
+                          setPadding(0, context.dp(24), 0, 0)
+                      }, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                      return
+                  }
+                  for (t in items) {
+                      val tv = TextView(context).apply {
+                          text = t
+                          maxLines = 2
+                          ellipsize = TextUtils.TruncateAt.END
+                          setTextColor(palette.text)
+                          setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                          setPadding(context.dp(14), context.dp(10), context.dp(14), context.dp(10))
+                          background = GradientDrawable().apply {
+                              setColor(palette.key)
+                              cornerRadius = context.dpf(10f)
+                          }
+                          setOnClickListener { listener.onClipPick(t) }
+                      }
+                      val lp = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                      lp.setMargins(context.dp(8), context.dp(3), context.dp(8), context.dp(3))
+                      list.addView(tv, lp)
+                  }
+              }
+          }
+          EOF_6
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/ClipboardStore.kt <<'EOF_7'
+          package com.smartkeyboard.app
+
+          import android.content.ClipboardManager
+          import android.content.Context
+          import android.os.Build
+          import org.json.JSONArray
+
+          /** سجل الحافظة: محلي فقط، ويتجاهل النصوص التي يعلّمها النظام كحساسة (كلمات المرور). */
+          class ClipboardStore(private val ctx: Context) {
+              private val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+              private val sp = ctx.getSharedPreferences("clipboard", Context.MODE_PRIVATE)
+              val items = ArrayList<String>()
+              private val listener = ClipboardManager.OnPrimaryClipChangedListener { capture() }
+
+              fun start() {
+                  load()
+                  cm.addPrimaryClipChangedListener(listener)
+              }
+
+              fun stop() {
+                  cm.removePrimaryClipChangedListener(listener)
+              }
+
+              fun clear() {
+                  items.clear()
+                  save()
+              }
+
+              private fun capture() {
+                  try {
+                      val clip = cm.primaryClip ?: return
+                      if (clip.itemCount == 0) return
+                      if (Build.VERSION.SDK_INT >= 33 &&
+                          clip.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true
+                      ) return
+                      val t = clip.getItemAt(0).coerceToText(ctx)?.toString()?.trim() ?: return
+                      if (t.isEmpty() || t.length > 2000) return
+                      items.remove(t)
+                      items.add(0, t)
+                      while (items.size > 30) items.removeAt(items.size - 1)
+                      save()
+                  } catch (e: Exception) {
+                      // بعض الأجهزة تمنع القراءة أحياناً؛ نتجاهل بصمت.
+                  }
+              }
+
+              private fun load() {
+                  items.clear()
+                  try {
+                      val arr = JSONArray(sp.getString("items", "[]"))
+                      for (i in 0 until arr.length()) items.add(arr.getString(i))
+                  } catch (e: Exception) {
+                  }
+              }
+
+              private fun save() {
+                  sp.edit().putString("items", JSONArray(items).toString()).apply()
+              }
+          }
+          EOF_7
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/Dictionary.kt <<'EOF_8'
+          package com.smartkeyboard.app
+
+          import android.content.Context
+          import kotlin.math.abs
+          import kotlin.math.min
+
+          /** قاموس للاقتراح والتصحيح + كلمات يتعلمها المستخدم (محلياً فقط، ولا تُحفظ في حقول كلمات المرور). */
+          class Dictionary(private val ctx: Context, private val prefs: Prefs) {
+              private val en = ArrayList<String>()
+              private val ar = ArrayList<String>()
+              private val arKey = ArrayList<String>()
+              private val enSet = HashSet<String>()
+              private val arSet = HashSet<String>()
+              private val learned = HashMap<String, Int>()
+              private var unsaved = 0
+              @Volatile private var ready = false
+
+              init {
+                  Thread {
+                      en.addAll(read("words_en.txt").map { it.lowercase() })
+                      ar.addAll(read("words_ar.txt").filter { !it.contains(' ') })
+                      enSet.addAll(en)
+                      arSet.addAll(ar)
+                      ar.forEach { arKey.add(DotlessConverter.convert(it, true)) }
+                      loadLearned()
+                      ready = true
+                  }.start()
+              }
+
+              private fun read(name: String): List<String> = try {
+                  ctx.assets.open(name).bufferedReader().useLines { seq ->
+                      seq.map { it.trim() }.filter { it.isNotEmpty() }.toList()
+                  }
+              } catch (e: Exception) {
+                  emptyList()
+              }
+
+              fun suggest(prefix: String, arabic: Boolean, max: Int): List<String> {
+                  if (!ready || prefix.isEmpty()) return emptyList()
+                  val out = ArrayList<String>()
+                  if (arabic) {
+                      val k = DotlessConverter.convert(prefix, true)
+                      learned.entries
+                          .filter { DotlessConverter.convert(it.key, true).startsWith(k) && it.key != prefix }
+                          .sortedByDescending { it.value }
+                          .forEach { out.add(it.key) }
+                      for (i in ar.indices) {
+                          if (out.size >= max) break
+                          if (arKey[i].startsWith(k) && ar[i] != prefix) out.add(ar[i])
+                      }
+                      val dotless = prefs.dotless
+                      return out.map { if (dotless) DotlessConverter.convert(it, prefs.dotlessHamza) else it }
+                          .distinct().take(max)
+                  }
+                  val lower = prefix.lowercase()
+                  learned.entries
+                      .filter { it.key.startsWith(lower) && it.key != lower }
+                      .sortedByDescending { it.value }
+                      .forEach { out.add(it.key) }
+                  for (w in en) {
+                      if (out.size >= max) break
+                      if (w.startsWith(lower) && w != lower) out.add(w)
+                  }
+                  val cap = prefix[0].isUpperCase()
+                  return out.distinct().take(max).map { if (cap) it.replaceFirstChar { c -> c.uppercase() } else it }
+              }
+
+              fun correction(word: String, arabic: Boolean): String? {
+                  if (!ready || word.length < 3) return null
+                  if (arabic && prefs.dotless) return null
+                  val w = if (arabic) word else word.lowercase()
+                  if ((if (arabic) arSet else enSet).contains(w) || learned.containsKey(w)) return null
+                  val list = if (arabic) ar else en
+                  val maxD = if (w.length <= 5) 1 else 2
+                  var best: String? = null
+                  var bd = maxD + 1
+                  for (c in list) {
+                      if (abs(c.length - w.length) > maxD) continue
+                      if (!arabic && c[0] != w[0]) continue
+                      val d = lev(w, c)
+                      if (d < bd) {
+                          bd = d
+                          best = c
+                      }
+                  }
+                  val b = best ?: return null
+                  return if (!arabic && word[0].isUpperCase()) b.replaceFirstChar { it.uppercase() } else b
+              }
+
+              fun learn(word: String) {
+                  if (!ready || word.length < 2) return
+                  val w = if (word.any { it.code < 0x600 }) word.lowercase() else word
+                  learned[w] = (learned[w] ?: 0) + 1
+                  if (++unsaved >= 10) save()
+              }
+
+              fun save() {
+                  if (!ready || unsaved == 0) return
+                  unsaved = 0
+                  val top = learned.entries.sortedByDescending { it.value }.take(2000)
+                  prefs.state.edit().putString("learned", top.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
+              }
+
+              private fun loadLearned() {
+                  val raw = prefs.state.getString("learned", "") ?: ""
+                  for (line in raw.split("\n")) {
+                      val p = line.split("\t")
+                      if (p.size == 2) learned[p[0]] = p[1].toIntOrNull() ?: 1
+                  }
+              }
+
+              private fun lev(a: String, b: String): Int {
+                  var prev = IntArray(b.length + 1) { it }
+                  var cur = IntArray(b.length + 1)
+                  for (i in 1..a.length) {
+                      cur[0] = i
+                      for (j in 1..b.length) {
+                          val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                          cur[j] = min(min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + cost)
+                      }
+                      val t = prev; prev = cur; cur = t
+                  }
+                  return prev[b.length]
+              }
+          }
+          EOF_8
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/DotlessConverter.kt <<'EOF_9'
+          package com.smartkeyboard.app
+
+          /** نظام الكتابة العربية بدون نقاط (الرسم المهمل). */
+          object DotlessConverter {
+              private val base: Map<Char, Char> = mapOf(
+                  'ب' to 'ٮ', 'ت' to 'ٮ', 'ث' to 'ٮ', 'ن' to 'ٮ', 'ي' to 'ٮ',
+                  'ج' to 'ح', 'خ' to 'ح',
+                  'ذ' to 'د',
+                  'ز' to 'ر',
+                  'ش' to 'س',
+                  'ض' to 'ص',
+                  'ظ' to 'ط',
+                  'غ' to 'ع',
+                  'ف' to 'ڡ',
+                  'ق' to 'ٯ'
+              )
+
+              private val hamza: Map<Char, Char> = mapOf(
+                  'أ' to 'ا', 'إ' to 'ا', 'آ' to 'ا',
+                  'ؤ' to 'و',
+                  'ئ' to 'ٮ',
+                  'ة' to 'ه'
+              )
+
+              fun convert(text: String, withHamza: Boolean = true): String {
+                  val sb = StringBuilder(text.length)
+                  for (c in text) {
+                      val r = base[c] ?: (if (withHamza) hamza[c] else null) ?: c
+                      sb.append(r)
+                  }
+                  return sb.toString()
+              }
+          }
+          EOF_9
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/EmojiData.kt <<'EOF_10'
+          package com.smartkeyboard.app
+
+          import android.graphics.Paint
+          import java.util.Locale
+
+          /**
+           * يبني قائمة الإيموجي من نطاقات Unicode ثم يُبقي فقط ما يستطيع الجهاز رسمه (Paint.hasGlyph)،
+           * لذلك تظهر "جميع الإيموجي المتاحة على الجهاز" فقط.
+           */
+          object EmojiData {
+              class Category(val icon: String, val emojis: List<String>)
+
+              @Volatile private var cache: List<Category>? = null
+
+              fun categories(): List<Category> =
+                  cache ?: synchronized(this) { cache ?: build().also { cache = it } }
+
+              fun ensure() { categories() }
+
+              private val arabicKeywords = mapOf(
+                  "قلب" to "❤\uFE0F\uD83D\uDC99\uD83D\uDC9A\uD83D\uDC9B\uD83E\uDDE1\uD83D\uDC9C\uD83D\uDDA4\uD83E\uDD0D\uD83D\uDC94\uD83D\uDC95",
+                  "حب" to "\uD83D\uDE0D\uD83E\uDD70\uD83D\uDE18❤\uFE0F\uD83D\uDC95\uD83D\uDC9E",
+                  "ضحك" to "\uD83D\uDE02\uD83E\uDD23\uD83D\uDE06\uD83D\uDE04\uD83D\uDE01\uD83D\uDE39",
+                  "ابتسامة" to "\uD83D\uDE42\uD83D\uDE0A\uD83D\uDE00\uD83D\uDE03\uD83D\uDE04☺\uFE0F",
+                  "بكاء" to "\uD83D\uDE2D\uD83D\uDE22\uD83E\uDD7A\uD83D\uDE3F",
+                  "حزين" to "\uD83D\uDE22\uD83D\uDE14\uD83D\uDE1E☹\uFE0F\uD83E\uDD7A",
+                  "غضب" to "\uD83D\uDE21\uD83E\uDD2C\uD83D\uDE20\uD83D\uDC7F",
+                  "نار" to "\uD83D\uDD25",
+                  "قط" to "\uD83D\uDC31\uD83D\uDE3A\uD83D\uDC08",
+                  "كلب" to "\uD83D\uDC36\uD83D\uDC15\uD83D\uDC29",
+                  "وردة" to "\uD83C\uDF39\uD83C\uDF37\uD83C\uDF38\uD83C\uDF3A",
+                  "شمس" to "☀\uFE0F\uD83C\uDF1E",
+                  "قمر" to "\uD83C\uDF19\uD83C\uDF1B\uD83C\uDF15",
+                  "نجمة" to "⭐\uD83C\uDF1F✨",
+                  "يد" to "\uD83D\uDC4B\uD83E\uDD1A✋\uD83D\uDC4D\uD83D\uDC4F",
+                  "دعاء" to "\uD83E\uDD32\uD83D\uDE4F",
+                  "نخلة" to "\uD83C\uDF34",
+                  "قهوة" to "☕",
+                  "شاي" to "\uD83C\uDF75",
+                  "سيارة" to "\uD83D\uDE97\uD83D\uDE95\uD83D\uDE99",
+                  "علم" to "\uD83C\uDFF3\uFE0F\uD83C\uDFF4\uD83D\uDEA9\uD83C\uDFC1",
+                  "مال" to "\uD83D\uDCB0\uD83D\uDCB5\uD83D\uDCB8",
+                  "طعام" to "\uD83C\uDF54\uD83C\uDF55\uD83C\uDF57\uD83C\uDF7D\uFE0F",
+                  "سلام" to "\uD83D\uDC4B\uD83D\uDD4A\uFE0F✌\uFE0F",
+                  "تفكير" to "\uD83E\uDD14\uD83D\uDCAD",
+                  "نوم" to "\uD83D\uDE34\uD83D\uDCA4",
+                  "خوف" to "\uD83D\uDE31\uD83D\uDE28",
+                  "مفاجأة" to "\uD83D\uDE2E\uD83D\uDE32\uD83E\uDD2F",
+                  "تهنئة" to "\uD83C\uDF89\uD83C\uDF8A\uD83E\uDD73\uD83D\uDC4F",
+                  "مطر" to "\uD83C\uDF27\uFE0F☔",
+                  "هدية" to "\uD83C\uDF81",
+                  "كتاب" to "\uD83D\uDCD6\uD83D\uDCDA",
+                  "هاتف" to "\uD83D\uDCF1☎\uFE0F"
+              )
+
+              private fun split(s: String): List<String> {
+                  val bi = android.icu.text.BreakIterator.getCharacterInstance()
+                  bi.setText(s)
+                  val out = ArrayList<String>()
+                  var st = bi.first()
+                  var en = bi.next()
+                  while (en != android.icu.text.BreakIterator.DONE) {
+                      out.add(s.substring(st, en))
+                      st = en
+                      en = bi.next()
+                  }
+                  return out
+              }
+
+              fun search(query: String): List<String> {
+                  val q = query.trim().lowercase(Locale.ROOT)
+                  if (q.isEmpty()) return emptyList()
+                  val out = LinkedHashSet<String>()
+                  for ((k, v) in arabicKeywords) if (k.contains(q) || q.contains(k)) out.addAll(split(v))
+                  if (q.all { it.code < 0x600 }) {
+                      loop@ for (cat in categories()) {
+                          for (e in cat.emojis) {
+                              if (out.size >= 150) break@loop
+                              val cp = e.codePointAt(0)
+                              if (cp in 0x1F1E6..0x1F1FF) continue
+                              val name = try { Character.getName(cp) } catch (ex: Exception) { null }
+                              if (name != null && name.lowercase(Locale.ROOT).contains(q)) out.add(e)
+                          }
+                      }
+                  }
+                  return out.toList()
+              }
+
+              private fun build(): List<Category> {
+                  val paint = Paint()
+                  fun fromRanges(vararg ranges: IntRange): List<String> {
+                      val out = ArrayList<String>()
+                      for (r in ranges) for (c in r) {
+                          val s = if (c < 0x10000) String(Character.toChars(c)) + "\uFE0F"
+                          else String(Character.toChars(c))
+                          if (paint.hasGlyph(s)) out.add(s)
+                      }
+                      return out
+                  }
+                  fun literal(vararg items: String) = items.filter { paint.hasGlyph(it) }
+
+                  val flags = ArrayList<String>()
+                  flags.addAll(literal("\uD83C\uDFF3\uFE0F", "\uD83C\uDFF4", "\uD83D\uDEA9", "\uD83C\uDFC1", "\uD83C\uDFF4\u200D☠\uFE0F", "\uD83C\uDFF3\uFE0F\u200D\uD83C\uDF08"))
+                  for (cc in Locale.getISOCountries()) {
+                      if (cc.length != 2) continue
+                      val s = String(Character.toChars(0x1F1E6 + (cc[0] - 'A'))) +
+                          String(Character.toChars(0x1F1E6 + (cc[1] - 'A')))
+                      if (paint.hasGlyph(s)) flags.add(s)
+                  }
+
+                  return listOf(
+                      Category("\uD83D\uDE00", (fromRanges(0x1F600..0x1F64F, 0x1F910..0x1F92F, 0x1F970..0x1F978, 0x1F97A..0x1F97A, 0x1F9D0..0x1F9D0)).distinct()),
+                      Category("\uD83D\uDC4D", (fromRanges(0x1F440..0x1F487, 0x1F90C..0x1F90F, 0x1F918..0x1F91F, 0x270A..0x270D)).distinct()),
+                      Category("❤\uFE0F", literal("❤\uFE0F", "\uD83E\uDDE1", "\uD83D\uDC9B", "\uD83D\uDC9A", "\uD83D\uDC99", "\uD83D\uDC9C", "\uD83D\uDDA4", "\uD83E\uDD0D", "\uD83E\uDD0E", "\uD83D\uDC94", "❣\uFE0F", "\uD83D\uDC95", "\uD83D\uDC9E", "\uD83D\uDC93", "\uD83D\uDC97", "\uD83D\uDC96", "\uD83D\uDC98", "\uD83D\uDC9D", "\uD83D\uDC9F", "♥\uFE0F", "\uD83D\uDE0D", "\uD83E\uDD70", "\uD83D\uDE18", "\uD83D\uDE3B", "\uD83D\uDC91", "\uD83D\uDC8C", "\uD83D\uDC8B")),
+                      Category("\uD83D\uDC3B", fromRanges(0x1F400..0x1F43E, 0x1F980..0x1F9AE, 0x1F331..0x1F344, 0x1F54A..0x1F54A).distinct()),
+                      Category("\uD83C\uDF54", fromRanges(0x1F345..0x1F37F, 0x1F950..0x1F96B, 0x2615..0x2615).distinct()),
+                      Category("⚽", fromRanges(0x1F3A0..0x1F3CA, 0x26BD..0x26BE, 0x1F93A..0x1F945, 0x1F947..0x1F94F, 0x1F3CF..0x1F3D3).distinct()),
+                      Category("\uD83D\uDE97", fromRanges(0x1F680..0x1F6C5, 0x1F3E0..0x1F3F0, 0x1F30D..0x1F320, 0x1F5FA..0x1F5FF, 0x2708..0x2708).distinct()),
+                      Category("\uD83D\uDCA1", fromRanges(0x1F4A1..0x1F4FC, 0x1F50B..0x1F52E, 0x1F9E0..0x1F9FF, 0x231A..0x231B).distinct()),
+                      Category("\uD83D\uDD23", fromRanges(0x2600..0x26FF, 0x2700..0x27BF, 0x1F300..0x1F32C, 0x1F500..0x1F53D).distinct()),
+                      Category("\uD83D\uDD37", fromRanges(0x25A0..0x25FF, 0x1F7E0..0x1F7EB, 0x1F536..0x1F53D, 0x2B1B..0x2B1C, 0x2B50..0x2B50, 0x2B55..0x2B55, 0x2660..0x2667).distinct()),
+                      Category("\uD83C\uDFF3\uFE0F", flags)
+                  )
+              }
+          }
+          EOF_10
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/EmojiPanel.kt <<'EOF_11'
+          package com.smartkeyboard.app
+
+          import android.content.Context
+          import android.util.TypedValue
+          import android.view.Gravity
+          import android.view.View
+          import android.view.ViewGroup
+          import android.widget.AbsListView
+          import android.widget.ArrayAdapter
+          import android.widget.GridView
+          import android.widget.HorizontalScrollView
+          import android.widget.LinearLayout
+          import android.widget.TextView
+
+          class EmojiPanel(
+              ctx: Context,
+              private val palette: Palette,
+              private val prefs: Prefs,
+              private val listener: Listener
+          ) : LinearLayout(ctx) {
+
+              interface Listener {
+                  fun onEmoji(e: String)
+                  fun onBack()
+                  fun onSearch()
+                  fun onDelete()
+              }
+
+              private val items = ArrayList<String>()
+              private val tabViews = ArrayList<TextView>()
+              private val tabScroll = HorizontalScrollView(ctx)
+              private val grid = GridView(ctx)
+              private val bottom = LinearLayout(ctx)
+
+              private val adapter = object : ArrayAdapter<String>(ctx, 0, items) {
+                  override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                      val tv = (convertView as? TextView) ?: TextView(context).apply {
+                          gravity = Gravity.CENTER
+                          setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
+                          setTextColor(palette.text)
+                          layoutParams = AbsListView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(46))
+                      }
+                      tv.text = getItem(position)
+                      return tv
+                  }
+              }
+
+              init {
+                  orientation = VERTICAL
+                  layoutDirection = LAYOUT_DIRECTION_LTR
+
+                  val tabs = LinearLayout(ctx)
+                  tabs.orientation = HORIZONTAL
+                  val icons = listOf("\uD83D\uDD58") + EmojiData.categories().map { it.icon }
+                  icons.forEachIndexed { i, icon ->
+                      val tv = TextView(ctx).apply {
+                          text = icon
+                          gravity = Gravity.CENTER
+                          setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+                          setTextColor(palette.text)
+                          setOnClickListener { showCategory(i - 1) }
+                      }
+                      tabViews.add(tv)
+                      tabs.addView(tv, LayoutParams(ctx.dp(48), ctx.dp(40)))
+                  }
+                  tabScroll.isHorizontalScrollBarEnabled = false
+                  tabScroll.addView(tabs)
+                  addView(tabScroll, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ctx.dp(40)))
+
+                  grid.numColumns = GridView.AUTO_FIT
+                  grid.columnWidth = ctx.dp(46)
+                  grid.stretchMode = GridView.STRETCH_COLUMN_WIDTH
+                  grid.adapter = adapter
+                  grid.setOnItemClickListener { _, _, pos, _ ->
+                      val e = items[pos]
+                      prefs.addRecent(e)
+                      listener.onEmoji(e)
+                  }
+                  addView(grid, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+                  bottom.orientation = HORIZONTAL
+                  fun btn(label: String, w: Float, action: () -> Unit) {
+                      val tv = TextView(ctx).apply {
+                          text = label
+                          gravity = Gravity.CENTER
+                          setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                          setTextColor(palette.text)
+                          setOnClickListener { action() }
+                      }
+                      bottom.addView(tv, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, w))
+                  }
+                  btn("ABC", 1f) { listener.onBack() }
+                  btn("\uD83D\uDD0D", 1f) { listener.onSearch() }
+                  btn("", 2f) {}
+                  btn("⌫", 1f) { listener.onDelete() }
+                  addView(bottom, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ctx.dp(44)))
+              }
+
+              /** index = -1 للأخيرة، وإلا رقم الفئة. */
+              fun showCategory(index: Int) {
+                  tabViews.forEachIndexed { i, tv ->
+                      tv.setBackgroundColor(if (i - 1 == index) palette.keyPressed else 0)
+                  }
+                  val list = if (index < 0) prefs.recents() else EmojiData.categories()[index].emojis
+                  setItems(list)
+              }
+
+              fun showResults(list: List<String>) = setItems(list)
+
+              fun setSearchMode(on: Boolean) {
+                  tabScroll.visibility = if (on) View.GONE else View.VISIBLE
+                  bottom.visibility = if (on) View.GONE else View.VISIBLE
+              }
+
+              private fun setItems(list: List<String>) {
+                  items.clear()
+                  items.addAll(list)
+                  adapter.notifyDataSetChanged()
+                  grid.setSelection(0)
+              }
+          }
+          EOF_11
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/KeyboardView.kt <<'EOF_12'
+          package com.smartkeyboard.app
+
+          import android.annotation.SuppressLint
+          import android.content.Context
+          import android.graphics.Typeface
+          import android.graphics.drawable.Drawable
+          import android.graphics.drawable.GradientDrawable
+          import android.graphics.drawable.InsetDrawable
+          import android.media.AudioManager
+          import android.os.Handler
+          import android.os.Looper
+          import android.util.TypedValue
+          import android.view.Gravity
+          import android.view.HapticFeedbackConstants
+          import android.view.MotionEvent
+          import android.view.ViewGroup
+          import android.widget.LinearLayout
+          import android.widget.TextView
+
+          /** لوحة المفاتيح نفسها: صفوف من المفاتيح مع لمس سريع وتكرار للحذف. */
+          class KeyboardView(
+              ctx: Context,
+              private val palette: Palette,
+              private val prefs: Prefs,
+              private val rowHeight: Int,
+              private val listener: Listener
+          ) : LinearLayout(ctx) {
+
+              interface Listener {
+                  fun onKey(k: K)
+                  fun onKeyLong(k: K)
+              }
+
+              private class KeyView(ctx: Context) : TextView(ctx) {
+                  var key: K = K("")
+                  var normal: Drawable? = null
+                  var pressedBg: Drawable? = null
+              }
+
+              private val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+              private val handler = Handler(Looper.getMainLooper())
+              private val rowViews = ArrayList<ArrayList<KeyView>>()
+              private var repeatRunnable: Runnable? = null
+
+              init {
+                  orientation = VERTICAL
+                  layoutDirection = LAYOUT_DIRECTION_LTR
+                  setPadding(ctx.dp(2), ctx.dp(2), ctx.dp(2), ctx.dp(4))
+              }
+
+              fun setRows(rows: List<List<K>>) {
+                  val same = rows.size == rowViews.size && rows.indices.all { r ->
+                      rows[r].size == rowViews[r].size && rows[r].indices.all { c ->
+                          rows[r][c].action == rowViews[r][c].key.action &&
+                              rows[r][c].weight == rowViews[r][c].key.weight
+                      }
+                  }
+                  if (same) {
+                      rows.forEachIndexed { r, row -> row.forEachIndexed { c, k -> bind(rowViews[r][c], k) } }
+                      return
+                  }
+                  removeAllViews()
+                  rowViews.clear()
+                  for (row in rows) {
+                      val ll = LinearLayout(context).apply {
+                          orientation = HORIZONTAL
+                          layoutDirection = LAYOUT_DIRECTION_LTR
+                      }
+                      val views = ArrayList<KeyView>()
+                      for (k in row) {
+                          val kv = KeyView(context)
+                          kv.layoutParams = LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, k.weight)
+                          bind(kv, k)
+                          attach(kv)
+                          ll.addView(kv)
+                          views.add(kv)
+                      }
+                      addView(ll, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowHeight))
+                      rowViews.add(views)
+                  }
+              }
+
+              private fun roundedBg(color: Int): Drawable {
+                  val gd = GradientDrawable().apply {
+                      setColor(color)
+                      cornerRadius = context.dpf(prefs.radius.toFloat())
+                  }
+                  return InsetDrawable(gd, context.dp(3))
+              }
+
+              private fun bind(kv: KeyView, k: K) {
+                  kv.key = k
+                  kv.text = k.label
+                  val special = k.action != Action.CHAR && k.action != Action.SPACE
+                  val isAccent = k.action == Action.ENTER || k.active
+                  val color = when {
+                      isAccent -> palette.accent
+                      special -> palette.special
+                      else -> palette.key
+                  }
+                  kv.normal = roundedBg(color)
+                  kv.pressedBg = roundedBg(palette.keyPressed)
+                  kv.background = kv.normal
+                  kv.setTextColor(if (isAccent) palette.accentText else palette.text)
+                  kv.setTextSize(
+                      TypedValue.COMPLEX_UNIT_SP,
+                      when {
+                          k.action == Action.SPACE -> 13f
+                          special -> 17f
+                          else -> 21f
+                      }
+                  )
+                  kv.gravity = Gravity.CENTER
+                  kv.includeFontPadding = false
+                  kv.typeface = when (prefs.font) {
+                      "serif" -> Typeface.SERIF
+                      "mono" -> Typeface.MONOSPACE
+                      else -> Typeface.SANS_SERIF
+                  }
+              }
+
+              @SuppressLint("ClickableViewAccessibility")
+              private fun attach(kv: KeyView) {
+                  var longFired = false
+                  val longRun = Runnable {
+                      longFired = true
+                      listener.onKeyLong(kv.key)
+                  }
+                  kv.setOnTouchListener { _, e ->
+                      when (e.actionMasked) {
+                          MotionEvent.ACTION_DOWN -> {
+                              kv.background = kv.pressedBg
+                              feedback(kv)
+                              longFired = false
+                              when (kv.key.action) {
+                                  Action.LANG -> handler.postDelayed(longRun, 450)
+                                  Action.DEL -> {
+                                      listener.onKey(kv.key)
+                                      startRepeat(kv)
+                                  }
+                                  else -> listener.onKey(kv.key)
+                              }
+                          }
+                          MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                              kv.background = kv.normal
+                              stopRepeat()
+                              handler.removeCallbacks(longRun)
+                              if (e.actionMasked == MotionEvent.ACTION_UP &&
+                                  kv.key.action == Action.LANG && !longFired
+                              ) listener.onKey(kv.key)
+                          }
+                      }
+                      true
+                  }
+              }
+
+              private fun startRepeat(kv: KeyView) {
+                  stopRepeat()
+                  val r = object : Runnable {
+                      override fun run() {
+                          listener.onKey(kv.key)
+                          handler.postDelayed(this, 45)
+                      }
+                  }
+                  repeatRunnable = r
+                  handler.postDelayed(r, 400)
+              }
+
+              private fun stopRepeat() {
+                  repeatRunnable?.let { handler.removeCallbacks(it) }
+                  repeatRunnable = null
+              }
+
+              private fun feedback(kv: KeyView) {
+                  if (prefs.haptic) {
+                      kv.performHapticFeedback(
+                          HapticFeedbackConstants.KEYBOARD_TAP,
+                          HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING
+                      )
+                  }
+                  if (prefs.sound) {
+                      val fx = when (kv.key.action) {
+                          Action.SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR
+                          Action.DEL -> AudioManager.FX_KEYPRESS_DELETE
+                          Action.ENTER -> AudioManager.FX_KEYPRESS_RETURN
+                          else -> AudioManager.FX_KEYPRESS_STANDARD
+                      }
+                      audio.playSoundEffect(fx, -1f)
+                  }
+              }
+
+              override fun onDetachedFromWindow() {
+                  stopRepeat()
+                  super.onDetachedFromWindow()
+              }
+          }
+          EOF_12
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/Layouts.kt <<'EOF_13'
+          package com.smartkeyboard.app
+
+          enum class Lang { AR, EN }
+
+          enum class Action { CHAR, SHIFT, DEL, SPACE, ENTER, SYM, SYM2, ABC, EMOJI, LANG }
+
+          data class K(
+              val label: String,
+              val action: Action = Action.CHAR,
+              val weight: Float = 1f,
+              val out: String = label,
+              val active: Boolean = false
+          )
+
+          object Layouts {
+              private const val AR_DIGITS = "١٢٣٤٥٦٧٨٩٠"
+              private const val EN_DIGITS = "1234567890"
+
+              private fun chars(s: String) = s.map { K(it.toString()) }
+              private fun mark(m: Char) = K("\u0640$m", out = m.toString())
+
+              fun build(lang: Lang, page: Int, shift: Int, arabicDigits: Boolean, enterLabel: String): List<List<K>> {
+                  val rows = when (page) {
+                      1 -> symbols1(lang, arabicDigits)
+                      2 -> symbols2(lang, arabicDigits)
+                      else -> letters(lang, shift)
+                  }
+                  return rows + listOf(bottom(lang, page, enterLabel))
+              }
+
+              private fun letters(lang: Lang, shift: Int): List<List<K>> {
+                  val shiftKey = K(if (shift == 2) "⇪" else "⇧", Action.SHIFT, 1.4f, active = shift > 0)
+                  val del = K("⌫", Action.DEL, 1.4f)
+                  if (lang == Lang.AR) {
+                      val r1 = if (shift > 0) listOf(
+                          mark('\u064E'), mark('\u064B'), mark('\u064F'), mark('\u064C'),
+                          mark('\u0650'), mark('\u064D'), mark('\u0651'), mark('\u0652'),
+                          K("\u0640"), K("،"), K("؛"), K("؟")
+                      ) else chars("ضصثقفغعهخحجد")
+                      return listOf(
+                          r1,
+                          chars("شسيبلاتنمكط"),
+                          listOf(shiftKey) + chars("ئؤرىةوزظذ") + del
+                      )
+                  }
+                  fun up(s: String) = if (shift > 0) s.uppercase() else s
+                  return listOf(
+                      chars(up("qwertyuiop")),
+                      chars(up("asdfghjkl")),
+                      listOf(shiftKey) + chars(up("zxcvbnm")) + del
+                  )
+              }
+
+              private fun symbols1(lang: Lang, arabicDigits: Boolean): List<List<K>> {
+                  val digits = if (lang == Lang.AR && arabicDigits) AR_DIGITS else EN_DIGITS
+                  return listOf(
+                      chars(digits),
+                      chars("@#$&_-+()/"),
+                      listOf(K("=\\<", Action.SYM2, 1.4f)) + chars("*\"':;!?") + K("⌫", Action.DEL, 1.4f)
+                  )
+              }
+
+              private fun symbols2(lang: Lang, arabicDigits: Boolean): List<List<K>> {
+                  val digits = if (lang == Lang.AR && arabicDigits) EN_DIGITS else AR_DIGITS
+                  return listOf(
+                      chars(digits),
+                      chars("%=[]{}<>^~"),
+                      listOf(K("1/2", Action.SYM2, 1.4f)) + chars("ء،؟؛«»€£¥") + K("⌫", Action.DEL, 1.4f)
+                  )
+              }
+
+              private fun bottom(lang: Lang, page: Int, enterLabel: String): List<K> {
+                  val ar = lang == Lang.AR
+                  val toggle = if (page == 0) K("?123", Action.SYM, 1.4f)
+                  else K(if (ar) "أب" else "ABC", Action.ABC, 1.4f)
+                  return listOf(
+                      toggle,
+                      K("\uD83D\uDE42", Action.EMOJI, 1.2f),
+                      K(if (ar) "،" else ","),
+                      K(if (ar) "العربية" else "English", Action.SPACE, 4f, out = " "),
+                      K("."),
+                      K(if (ar) "EN" else "ع", Action.LANG, 1.2f),
+                      K(enterLabel, Action.ENTER, 1.4f)
+                  )
+              }
+          }
+          EOF_13
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/Prefs.kt <<'EOF_14'
+          package com.smartkeyboard.app
+
+          import android.content.Context
+          import android.content.SharedPreferences
+          import androidx.preference.PreferenceManager
+
+          /** كل إعدادات المستخدم. الحالة الداخلية (اللغة الأخيرة، الإيموجي الأخيرة) في ملف منفصل. */
+          class Prefs(ctx: Context) {
+              val sp: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(ctx)
+              val state: SharedPreferences = ctx.getSharedPreferences("state", Context.MODE_PRIVATE)
+
+              val dotless get() = sp.getBoolean("dotless_mode", false)
+              val dotlessHamza get() = sp.getBoolean("dotless_hamza", true)
+              val arabicDigits get() = sp.getBoolean("arabic_digits", false)
+              val haptic get() = sp.getBoolean("haptic", true)
+              val sound get() = sp.getBoolean("sound", false)
+              val suggestions get() = sp.getBoolean("suggestions", true)
+              val autoCorrect get() = sp.getBoolean("autocorrect", false)
+              val underline get() = sp.getBoolean("underline", false)
+              val theme get() = sp.getString("theme", "system") ?: "system"
+              val bgStyle get() = sp.getString("bg_style", "default") ?: "default"
+              val accent get() = sp.getString("accent", "#FF2E7D6B") ?: "#FF2E7D6B"
+              val font get() = sp.getString("font", "sans") ?: "sans"
+              val heightPercent get() = sp.getInt("height_percent", 100)
+              val radius get() = sp.getInt("corner_radius", 8)
+
+              var lastLang: String
+                  get() = state.getString("last_lang", "ar") ?: "ar"
+                  set(v) { state.edit().putString("last_lang", v).apply() }
+
+              fun recents(): List<String> =
+                  (state.getString("recent_emoji", "") ?: "").split("|").filter { it.isNotEmpty() }
+
+              fun addRecent(e: String) {
+                  val l = ArrayList(recents())
+                  l.remove(e)
+                  l.add(0, e)
+                  state.edit().putString("recent_emoji", l.take(40).joinToString("|")).apply()
+              }
+          }
+          EOF_14
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/SettingsActivity.kt <<'EOF_15'
+          package com.smartkeyboard.app
+
+          import android.content.Context
+          import android.content.Intent
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.view.inputmethod.InputMethodManager
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.preference.Preference
+          import androidx.preference.PreferenceFragmentCompat
+
+          class SettingsActivity : AppCompatActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+            
